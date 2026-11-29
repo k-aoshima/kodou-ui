@@ -56,6 +56,7 @@ metadata:
 | 部品の境界 | `--ui` | 入力欄やボタンの枠。3:1 以上 |
 | 選択 | `--sel-bg` `--sel-fg` | 反転表示 |
 | 色 | `--red` `--green` `--yellow` `--blue` `--magenta` `--cyan` | ANSI の並び。色相は CUD 寄りで、赤と緑は明るさも変える |
+| グラフの系列 | `--series-1` `--series-2` `--series-3` `--series-other` | グラフと LED の帯の塗り（青・朱・青緑と、ほかの灰色）。地に対して 3:1 以上。文字と状態には使わない |
 | アクセント | `--accent` `--blue-hover` | フォーカス、主な操作、主な操作のホバー |
 | 塗った面の文字 | `--on` | 色の面の上の文字 |
 | 字体 | `--font` `--font-read` | 等幅（JetBrains Mono＋BIZ UDゴシック）と、文（OS の和文ゴシック） |
@@ -116,7 +117,7 @@ metadata:
 - `assets/icons.js`: 110 個のドット絵のアイコンと `px()`
 - `assets/components/`: 部品ごとの作り（37 ファイル）。開けばそのまま動く
 - `assets/DESIGN.md`: トークンと決まりを DESIGN.md の形（google-labs-code/design.md）で書いたもの。プロジェクトの根に写して前提を書き足す
-- `references/components.md`: 36 部品と土台（トークン、速さと軽さ、根拠）ごとの使いどころ、状態、決まり、使わない場面
+- `references/components.md`: 37 部品と土台（トークン、速さと軽さ、根拠）ごとの使いどころ、状態、決まり、使わない場面
 - `references/icons.md`: マス目でアイコンを描く決まりと、今あるアイコンの一覧
 - `references/patterns.md`: 確認と取り消し、待ち時間、エラー、文の書き方、色、キーの学習、速さと軽さ、React などの土台で使うとき
 - `references/swift.md`: macOS のネイティブ（SwiftUI・AppKit）で作るとき。SwiftUI と AppKit の分け方とその根拠のベンチ、トークン、KodouUI の部品

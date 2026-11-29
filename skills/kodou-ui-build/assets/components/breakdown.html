@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kodou-ui 内訳</title>
+<!-- Kodou-ui の部品の見本: 内訳（breakdown）。tools/build-assets.py が見本帳から書き出す（手で直さない）。
+     決まりは references/components.md の「内訳」。作るときは、下の HTML と、最後の <script> の中の JS をそのまま写して使う。
+     共通の CSS と関数は ../tokens.css ・ ../kodou.css ・ ../virt.js ・ ../ledbar.js ・ ../kodou.js ・ ../icons.js にある（この順に読む）。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../kodou.css">
+<style>.kd-page { max-width: 960px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-left, 0px)) 80px }</style>
+<body>
+<main class="kd-page">
+<section class="comp" id="c-breakdown" data-grp="グラフ">
+  <div class="comp-head"><h2>内訳<span class="en">breakdown</span></h2><span class="tag t2">中が見える</span></div>
+  <p class="lead">全体のうち何が使っているかを、htop の行のように 1 行 1 本の LED の帯で見せます。上の 1 本は全体（使用中・キャッシュ・空き）で、文で言う水準は帯にも線で引きます。下の行はどれも同じ物差し（1 マスの量）で描くので、マスを数えれば比べられます。色を付けるのは 3 つまでで、残りは灰色です。</p>
+  <div class="box"><span class="ttl">メモリ 32 GB</span><div class="bd" id="breakdown"></div></div>
+</section>
+</main>
+<div class="statusline" role="status" aria-live="off"><span class="sl-mode pl">NORMAL</span><span class="sl-msg" id="slMsg">内訳</span></div>
+<script src="../virt.js"></script>
+<script src="../ledbar.js"></script>
+<script src="../kodou.js"></script>
+<script src="../icons.js"></script>
+<script>
+/* 内訳: 上は全体の 1 本（使用中・キャッシュ・空き、警告と停止の線）、下は持ち主ごとに 1 行。行はどれも 1 マス 0.25 GB、幅いっぱいが使用中の合計 */
+(() => {
+  const TOTAL = 32, WARN = 4, STOP = 2, CACHE = 11.2, EMPTY = 6.2;   // 警告と停止は「空きがこれを割ったら」。空きはキャッシュと何も入っていない分の和
+  const R = [['Claude', 1.2, 'var(--series-1)'], ['Claude が動かしている処理', .3, 'var(--series-2)'], ['ローカル LLM', .6, 'var(--series-3)'], ['ほかのアプリ・システム', 12.4, 'var(--series-other)']];
+  const used = +R.reduce((a, r) => a + r[1], 0).toFixed(1), free = +(CACHE + EMPTY).toFixed(1), toWarn = +(free - WARN).toFixed(1);
+  const gb = v => `${v.toFixed(1)} GB`;
+  $('#breakdown').innerHTML = `<p class="bd-sum">空き <b>${gb(free)}</b>（キャッシュ ${gb(CACHE)} を含む）。あと <b>${gb(toWarn)}</b> 使うと警告の水準です。</p>
+    <canvas class="ledc" id="bdTotal" role="img" aria-label="メモリ ${TOTAL} GB のうち使用中 ${gb(used)}、キャッシュ ${gb(CACHE)}、何も入っていない ${gb(EMPTY)}。警告は空き ${WARN} GB、停止は空き ${STOP} GB"></canvas>
+    <div class="bd-scale" id="bdScale"><span>0</span><span>${TOTAL} GB</span></div>
+    <div class="bd-key"><span class="u">1 マス 0.5 GB</span><span><i class="bd-sw" style="--c:var(--fg)"></i>使用中 ${gb(used)}</span><span><i class="bd-sw hatch" style="--c:var(--ui)"></i>キャッシュ ${gb(CACHE)}（必要になれば空く）</span><span><i class="bd-sw groove"></i>何も入っていない ${gb(EMPTY)}</span></div>
+    <div class="bd-key"><span class="w">▲ 警告 空き ${WARN} GB</span><span class="s">■ 停止 空き ${STOP} GB</span></div>
+    <div class="bd-rows"><div class="hd"><span>使用中 ${gb(used)} の内訳</span><span>1 マス 0.25 GB</span></div>
+    ${R.map(([n, v, c], k) => `<div class="nm"><i class="bd-sw" style="--c:${c}"></i>${n}</div><canvas class="ledc" data-bd="${k}" aria-hidden="true"></canvas><div class="v">${gb(v)}</div>`).join('')}</div>`;
+  const draw = () => {
+    const t = ledBar($('#bdTotal'), { segs: [{ value: used, color: 'var(--fg)' }, { value: CACHE, color: 'var(--ui)', hatch: true }], unit: .5, max: TOTAL, warnAt: TOTAL - WARN, stopAt: TOTAL - STOP, height: 10 });
+    $('#bdScale').style.width = t.x(TOTAL) + 'px';   // 目盛りの右端を、帯の最後のマスにそろえる
+    R.forEach(([, v, c], k) => ledBar($(`[data-bd="${k}"]`), { segs: [{ value: v, color: c }], unit: .25, max: used }));
+  };
+  draw();
+  new ResizeObserver(() => draw()).observe($('#breakdown'));
+})();
+</script>
+</body>
+</html>

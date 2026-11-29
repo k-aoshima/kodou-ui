@@ -16,8 +16,9 @@
 <main class="kd-page">
 <section class="comp" id="c-tokens" data-grp="土台">
   <div class="comp-head"><h2>色・文字・余白・動き<span class="en">tokens</span></h2></div>
-  <p class="lead">色は端末の ANSI の並びで持ち、色相は色覚の違いがあっても見分けやすい CUD 寄りにしています。赤と緑は明るさも変えています。各色の下の数字は、地とのコントラスト比です（文字は 4.5 以上）。文字は、データとコマンドが JetBrains Mono と BIZ UDゴシック、文が OS の和文ゴシック（Mac はヒラギノ、Windows は游ゴシック UI）です。</p>
+  <p class="lead">色は端末の ANSI の並びで持ち、色相は色覚の違いがあっても見分けやすい CUD 寄りにしています。赤と緑は明るさも変えています。各色の下の数字は、地とのコントラスト比です（文字は 4.5 以上）。グラフの塗りには、ANSI とは別の系列の色（3 色と「ほか」の灰色）を使います。文字は、データとコマンドが JetBrains Mono と BIZ UDゴシック、文が OS の和文ゴシック（Mac はヒラギノ、Windows は游ゴシック UI）です。</p>
   <div class="box"><span class="ttl">色</span><div class="ansi" id="ansi"></div></div>
+  <div class="box"><span class="ttl">グラフの系列（塗りだけに使う。数字は地とのコントラスト比で、3 以上）</span><div class="ansi series" id="series"></div></div>
   <div class="box"><span class="ttl">文字</span><div class="box-in">
     <div class="tok-row"><span class="lb">--font 13.5</span><span>git rebase -i main  48213  1.24G</span></div>
     <div class="tok-row"><span class="lb">--font 和文</span><span>名前 メモリ 応答時間</span></div>
@@ -42,7 +43,12 @@
   const A = [['0', 'fg', '--fg'], ['1', 'red', '--red'], ['2', 'green', '--green'], ['3', 'yellow', '--yellow'], ['4', 'blue', '--blue'], ['5', 'magenta', '--magenta'], ['6', 'cyan', '--cyan'], ['7', 'dim', '--dim']];
   const lum = h => { const m = h.match(/[0-9a-f]{2}/gi); if (!m) return 0; const [r, g, b] = m.slice(0, 3).map(x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
-  const draw = () => { const bg = css('--bg'); $('#ansi').innerHTML = A.map(([n, nm, t]) => `<div style="background:var(${t})"><b>${n}</b><span>${nm}<br>${css(t)}<br>${ratio(css(t), bg).toFixed(1)}:1</span></div>`).join('') };
+  const S = [['series-1', '1'], ['series-2', '2'], ['series-3', '3'], ['series-other', 'ほか']];
+  const draw = () => {
+    const bg = css('--bg'), panel = css('--panel');
+    $('#ansi').innerHTML = A.map(([n, nm, t]) => `<div style="background:var(${t})"><b>${n}</b><span>${nm}<br>${css(t)}<br>${ratio(css(t), bg).toFixed(1)}:1</span></div>`).join('');
+    $('#series').innerHTML = S.map(([t, n]) => `<div><i style="background:var(--${t})"></i><span><b>${n}</b> --${t}<br>${css('--' + t)}<br>${ratio(css('--' + t), panel).toFixed(1)}:1</span></div>`).join('');
+  };
   draw();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

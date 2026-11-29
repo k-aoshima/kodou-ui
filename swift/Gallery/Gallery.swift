@@ -264,9 +264,32 @@ struct Gallery: View {
             VStack(alignment: .leading, spacing: 14) {
                 KodouBox("メーター") {
                     VStack(alignment: .leading, spacing: 6) {
-                        KodouMeter("Mem", value: 13.6, max: 16, text: "13.6/16G")
-                        KodouMeter("Disk", value: 412, max: 512, text: "412/512G")
-                        KodouMeter("CPU", value: 38, max: 100, text: "38%")
+                        KodouMeter("Mem", value: 13.6, max: 16, text: "13.6/16G", unit: 0.5)
+                        KodouMeter("Disk", value: 412, max: 512, text: "412/512G", unit: 16)
+                        KodouMeter("CPU", value: 38, max: 100, text: "38%", unit: 4)
+                        Text("1 マス: Mem 0.5G・Disk 16G・CPU 4%").font(.kdMono(12)).foregroundStyle(KD.faint)
+                    }
+                }
+                KodouBox("内訳（メモリ 32 GB）") {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("空き 17.4 GB（キャッシュ 11.2 GB を含む）。あと 13.4 GB 使うと警告の水準です。").font(.kdRead(13))
+                        KodouLedBar([KodouLedPart(14.5, color: KD.fg), KodouLedPart(11.2, color: KD.ui, hatch: true)], max: 32, unit: 0.5, warnAt: 28, stopAt: 30, height: 10)
+                        HStack(spacing: 12) {
+                            Text("1 マス 0.5 GB").foregroundStyle(KD.faint)
+                            HStack(spacing: 4) { KodouSwatch(color: KD.fg); Text("使用中 14.5") }
+                            HStack(spacing: 4) { KodouSwatch(color: KD.ui, hatch: true); Text("キャッシュ 11.2") }
+                            HStack(spacing: 4) { KodouSwatch(color: KD.ui, groove: true); Text("何も入っていない 6.2") }
+                        }.font(.kdMono(12)).foregroundStyle(KD.dim)
+                        HStack(spacing: 12) {
+                            Text("▲ 警告 空き 4 GB").foregroundStyle(KD.yellow)
+                            Text("■ 停止 空き 2 GB").foregroundStyle(KD.red)
+                        }.font(.kdMono(12))
+                        KodouBreakdown("使用中 14.5 GB の内訳", rows: [
+                            .init("Claude", value: 1.2, text: "1.2 GB", color: KD.series1),
+                            .init("Claude が動かしている処理", value: 0.3, text: "0.3 GB", color: KD.series2),
+                            .init("ローカル LLM", value: 0.6, text: "0.6 GB", color: KD.series3),
+                            .init("ほかのアプリ・システム", value: 12.4, text: "12.4 GB"),
+                        ], unit: 0.25, max: 14.5, unitText: "1 マス 0.25 GB").padding(.top, 8)
                     }
                 }
                 KodouBox("棒グラフ（1日のビルド時間・分）") {

@@ -27,6 +27,7 @@
 | グラフ | [スパークライン](spark.html) | `spark.html` | 文字だけで書く小さな推移です。 |
 | グラフ | [ヒストグラム](hist.html) | `hist.html` | 8分の1ブロックで端数まで描き、件数を横に出します。 |
 | グラフ | [メーター](gauge.html) | `gauge.html` | 使った量を LED の帯で見せ、数字は実際の値で書きます。 |
+| グラフ | [内訳](breakdown.html) | `breakdown.html` | 全体のうち何が使っているかを、htop の行のように 1 行 1 本の LED の帯で見せます。 |
 | 状態 | [進捗バー](progress.html) | `progress.html` | 割合だけでなく、件数・かかった時間・今の対象を出します。 |
 | 状態 | [スピナー](spinner.html) | `spinner.html` | 1秒未満で終わる処理にはスピナーを出しません（ちらつくだけのため）。 |
 | 状態 | [バッジと状態](badge.html) | `badge.html` | 状態は色だけに頼らず、文字か記号でも分かるようにします。 |

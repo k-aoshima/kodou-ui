@@ -29,6 +29,10 @@ public enum KodouColor {
     public static let greenBg = KodouDynamic.color(.init(0x00654A, 0.1), .init(0x2FAA80, 0.13))
     public static let yellowBg = KodouDynamic.color(.init(0x8A5800, 0.11), .init(0xEDBE4F, 0.12))
     public static let blueBg = KodouDynamic.color(.init(0x0058A0, 0.1), .init(0x72B2FF, 0.13))
+    public static let series1 = KodouDynamic.color(.init(0x1D5FAE), .init(0x5A8FF0))
+    public static let series2 = KodouDynamic.color(.init(0xD0501A), .init(0xE5743F))
+    public static let series3 = KodouDynamic.color(.init(0x0E8C7A), .init(0x2AB08E))
+    public static let seriesOther = KodouDynamic.color(.init(0x8E9197), .init(0x747983))
 }
 
 /// SwiftUI で使う色（KD.fg のように書く）
@@ -57,6 +61,10 @@ public enum KD {
     public static let greenBg = Color(nsColor: KodouColor.greenBg)
     public static let yellowBg = Color(nsColor: KodouColor.yellowBg)
     public static let blueBg = Color(nsColor: KodouColor.blueBg)
+    public static let series1 = Color(nsColor: KodouColor.series1)
+    public static let series2 = Color(nsColor: KodouColor.series2)
+    public static let series3 = Color(nsColor: KodouColor.series3)
+    public static let seriesOther = Color(nsColor: KodouColor.seriesOther)
 }
 
 /// 間隔（pt）。Web の px と同じ数

@@ -18,7 +18,7 @@
   <div class="comp-head"><h2>進捗バー<span class="en">progress</span></h2><span class="tag t2">中が見える</span></div>
   <p class="lead">割合だけでなく、件数・かかった時間・今の対象を出します。手順があるものは今どこかを並べます。</p>
   <div class="box" id="progBox"><span class="ttl">見本</span><span class="ttl-r"><button class="btn sm" id="progGo">もう一度</button></span><div class="box-in col">
-    <div class="prog"><div class="line"><span>ビルド</span><span id="pgPct"></span></div><canvas class="ledc" id="pgLed" aria-hidden="true"></canvas><div class="meta" id="pgMeta"></div></div>
+    <div class="prog"><div class="line"><span>ビルド <span class="faint">1 マス 1 ファイル</span></span><span id="pgPct"></span></div><canvas class="ledc" id="pgLed" aria-hidden="true"></canvas><div class="meta" id="pgMeta"></div></div>
     <div class="steps" id="pgSteps"></div>
   </div></div>
 </section>
@@ -36,7 +36,7 @@
   stepsEl.innerHTML = STEPS.map((x, j) => `<span data-j="${j}"></span>${j < STEPS.length - 1 ? '<span class="faint">─</span>' : ''}`).join('');
   const draw = () => {
     const done = i >= N;
-    ledBar($('#pgLed'), { segs: [{ value: i / N }] });
+    ledBar($('#pgLed'), { segs: [{ value: i }], unit: 1, max: N });
     $('#pgPct').textContent = `${Math.round(i / N * 100)}%`;
     $('#pgMeta').textContent = done ? `${N}/${N} ファイル  ${((performance.now() - t0) / 1000).toFixed(1)}秒  終わりました` : `${i}/${N} ファイル  ${((performance.now() - t0) / 1000).toFixed(1)}秒  いま: src/ui/part-${String(i + 1).padStart(2, '0')}.tsx`;
     const s = done ? STEPS.length : Math.min(STEPS.length - 1, Math.floor(i / N * STEPS.length));

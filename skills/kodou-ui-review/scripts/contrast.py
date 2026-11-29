@@ -7,7 +7,7 @@
 
 読むのは、素の `:root { ... }`（ライト）と `:root[data-theme="dark"] { ... }`（ダーク）の2つ。
 値が `#rgb` / `#rrggbb` / `var(--x)` のトークンだけを扱い、rgba など透明を含む値は飛ばす。
-基準: 文字は 4.5:1、部品の境界（--ui）とフォーカスは 3:1（WCAG 1.4.3 / 1.4.11）。
+基準: 文字は 4.5:1、部品の境界（--ui）とフォーカスは 3:1（WCAG 1.4.3 / 1.4.11）。グラフの系列（--series-*）は枠の中の地（--panel）に対して 3:1。
 基準を割るものがあれば終了コード 1 を返す。
 """
 import argparse, re, sys
@@ -16,6 +16,7 @@ TEXT = ['fg', 'dim', 'faint', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan
 GROUND = ['bg', 'panel']
 UI = ['ui', 'accent']          # 3:1 で見る
 DECO = ['deco']                # 飾り。基準なしで値だけ出す
+SERIES = ['series-1', 'series-2', 'series-3', 'series-other']   # グラフの塗り。--panel に対して 3:1 で見る
 FILLS = [('on', 'blue'), ('on', 'red'), ('on', 'blue-hover'), ('sel-fg', 'sel-bg')]  # 塗った面の上の文字
 
 
@@ -116,6 +117,19 @@ def main():
             if need and r < 3:
                 bad.append(f'{theme} --{t} / --bg = {r:.2f}（3 未満）')
         print(f'- {t:<8} {" / ".join(pair)}' + ('  （飾り専用。文字に使わない）' if t in DECO else ''))
+
+    print('\n## グラフの系列（3:1 以上、panel に対して）\n')
+    for t in SERIES:
+        pair = []
+        for theme, toks in (('ライト', light), ('ダーク', dark)):
+            fg, bg = resolve(toks, t), resolve(toks, 'panel')
+            if not fg or not bg:
+                pair.append('-'); continue
+            r = ratio(fg, bg)
+            pair.append(f'{r:.1f}' + ('!' if r < 3 else ''))
+            if r < 3:
+                bad.append(f'{theme} --{t} / --panel = {r:.2f}（3 未満）')
+        print(f'- {t:<12} {" / ".join(pair)}')
 
     print('\n## 塗った面の上の文字（4.5:1 以上）\n')
     for fgn, bgn in FILLS:
