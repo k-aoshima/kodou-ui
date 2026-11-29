@@ -71,6 +71,7 @@ JS_RULES = [
     ('スパークライン', ['spark']),
     ('ヒストグラム', ['hist']),
     ('メーター', ['gauge']),
+    ('内訳', ['breakdown']),
     ('進捗', ['progress']),
     ('スピナー', ['spinner']),
     ('1秒の決まり', ['spinner']),

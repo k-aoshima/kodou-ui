@@ -6,7 +6,7 @@
 
 ![紹介ページ](docs/img/site.png)
 
-> 状態: 0.4.0。作るスキルと点検するスキルがあり、36 の部品の作りと 110 個のアイコンはスキルの中に入っています。macOS のネイティブ（SwiftUI・AppKit）向けにも、同じ 36 の部品があります。npm のパッケージとしての配布はまだです。変わったことは [CHANGELOG.md](CHANGELOG.md) に書きます。
+> 状態: 0.4.0。作るスキルと点検するスキルがあり、37 の部品の作りと 110 個のアイコンはスキルの中に入っています。macOS のネイティブ（SwiftUI・AppKit）向けにも、同じ 37 の部品があります。npm のパッケージとしての配布はまだです。変わったことは [CHANGELOG.md](CHANGELOG.md) に書きます。
 
 ## 考え方
 
@@ -26,13 +26,13 @@ Kodou-ui を設計するために調べた文献（反応の速さ、文字、�
 
 ![commit のサンプル](docs/img/commit.png)
 
-36 の基本部品は見本帳で触って試せます。
+37 の基本部品は見本帳で触って試せます。
 
 ![見本帳](docs/img/catalog.png)
 
 同じ画面を React（MUI と Recharts、よく勧められる手当てをしたもの）で作って比べると、ページの使用メモリは 128 MB に対して 57 MB、JS のヒープは 15 分の 1 でした。測り方と結果は [bench/README.md](bench/README.md) にあります。
 
-macOS のネイティブ（SwiftUI・AppKit）向けにも、同じ 36 の部品を Swift で作りました（[swift/](swift/README.md)）。同じ画面を手当てをした SwiftUI（List と間引いた Swift Charts）で作って比べると、メモリは 112 MB に対して 34 MB、流している間の CPU は 37.1% に対して 7.3% でした。測り方と結果は [bench/swift/README.md](bench/swift/README.md) にあります。
+macOS のネイティブ（SwiftUI・AppKit）向けにも、同じ 37 の部品を Swift で作りました（[swift/](swift/README.md)）。同じ画面を手当てをした SwiftUI（List と間引いた Swift Charts）で作って比べると、メモリは 112 MB に対して 34 MB、流している間の CPU は 37.1% に対して 7.3% でした。測り方と結果は [bench/swift/README.md](bench/swift/README.md) にあります。
 
 ![Swift の部品の見本](site/img/swift.webp)
 
@@ -102,7 +102,7 @@ node $S/measure.mjs page.html             # 要素の数、JS のヒープ、隠
 | 根拠 | 昔の見せ方と今の見せ方を比べた文献調査 | `docs/research/retro-vs-modern.md` |
 | ハンドブック | 根拠の文献調査と原則を、初めての人向けに 12 章の図解ページにしたもの | `site/learn/` |
 | 紹介ページ | 考え方、サンプル、部品の見本、点検の例 | `site/index.html` |
-| 見本帳 | 36 の基本部品を触って試せる頁と、トークン | `catalog/index.html` |
+| 見本帳 | 37 の基本部品を触って試せる頁と、トークン | `catalog/index.html` |
 | アイコン見本 | マス目で描いたアイコンの3案の比較 | `catalog/icons.html` |
 | 場面の見本 | fzf・htop・AI の作業など、部品を組んだ場面 | `catalog/scenes.html` |
 | スキル（作る） | エージェントが画面を作るときの手順、部品・アイコン・パターンの決まり、トークン、DESIGN.md | `skills/kodou-ui-build/` |
@@ -110,7 +110,7 @@ node $S/measure.mjs page.html             # 要素の数、JS のヒープ、隠
 | 書き出し | 見本帳から部品の作り、Swift のトークンとアイコンを書き出すスクリプト。見本帳との食い違いは CI が確かめる | `tools/build-assets.py` |
 | スキル（点検） | できた画面の点検手順、チェックリスト、点検のスクリプト、人で試す手順 | `skills/kodou-ui-review/` |
 | 比較 | 同じ画面を Kodou-ui と React で作り、メモリと描画の重さを比べた結果。Swift の版は `bench/swift/` | `bench/` |
-| Swift | macOS の SwiftUI・AppKit で使う 36 の部品（KodouUI）と、部品を並べて見る窓 | `swift/` |
+| Swift | macOS の SwiftUI・AppKit で使う 37 の部品（KodouUI）と、部品を並べて見る窓 | `swift/` |
 | プラグイン | Claude Code のプラグインとして入れるための定義 | `.claude-plugin/marketplace.json` |
 
 ## 今後の予定

@@ -6,6 +6,8 @@
   --red: #BE3F0E; --green: #00654A; --yellow: #8A5800; --blue: #0058A0; --magenta: #9A3C78; --cyan: #006A8C;
   --accent: var(--blue); --blue-hover: #00477F;
   --red-bg: rgba(190,63,14,.10); --green-bg: rgba(0,101,74,.10); --yellow-bg: rgba(138,88,0,.11); --blue-bg: rgba(0,88,160,.10);
+  /* グラフの系列（塗り）。地に対して 3:1 以上、3 色のどの組も色覚の違いがあっても見分けられる。状態と文字には ANSI の色を使い、系列の色は使わない */
+  --series-1: #1D5FAE; --series-2: #D0501A; --series-3: #0E8C7A; --series-other: #8E9197;
   --font: "JetBrains Mono", "BIZ UDGothic", ui-monospace, Menlo, monospace;
   --font-read: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, "BIZ UDGothic", sans-serif;
   --measure: 38em;
@@ -16,12 +18,14 @@
   --bg: #15171C; --panel: #1A1D23; --fg: #D9DCE3; --dim: #A7ACB6; --faint: #9196A1; --deco: #4B505B; --ui: #707684; --rule: rgba(217,220,227,.28); --rule-soft: rgba(217,220,227,.10);
   --sel-bg: #D9DCE3; --sel-fg: #15171C; --on: var(--panel);
   --red: #FF9670; --green: #2FAA80; --yellow: #EDBE4F; --blue: #72B2FF; --magenta: #E58EC6; --cyan: #5CC6EE;
-  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF; color-scheme: dark } }
+  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF;
+  --series-1: #5A8FF0; --series-2: #E5743F; --series-3: #2AB08E; --series-other: #747983; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #15171C; --panel: #1A1D23; --fg: #D9DCE3; --dim: #A7ACB6; --faint: #9196A1; --deco: #4B505B; --ui: #707684; --rule: rgba(217,220,227,.28); --rule-soft: rgba(217,220,227,.10);
   --sel-bg: #D9DCE3; --sel-fg: #15171C; --on: var(--panel);
   --red: #FF9670; --green: #2FAA80; --yellow: #EDBE4F; --blue: #72B2FF; --magenta: #E58EC6; --cyan: #5CC6EE;
-  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF; color-scheme: dark }
+  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF;
+  --series-1: #5A8FF0; --series-2: #E5743F; --series-3: #2AB08E; --series-other: #747983; color-scheme: dark }
 @media (prefers-contrast: more) { :root {  /* 高いコントラストを求める設定では、補足の文字と罫線を濃くする。色の並びと役割は変えない */
   --dim: #3A3E45; --faint: #464A52; --ui: #5C5F65; --deco: #84878D; --rule: rgba(32,36,43,.55); --rule-soft: rgba(32,36,43,.25) } }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {

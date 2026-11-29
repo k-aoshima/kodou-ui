@@ -291,10 +291,27 @@ table.t tr.picked td.ck::before { content: "[x]" }
 .meter .lb { color: var(--cyan); font-weight: 700; width: 4ch; flex: none }
 .meter .br { min-width: 0; overflow: hidden }
 .seg-g { font-size: 0.9375rem; letter-spacing: 1px; white-space: nowrap }
+.gauges .unit { grid-column: 1 / -1; font-size: 0.75rem; color: var(--faint) }
+/* 内訳: 上に全体の 1 本、下に持ち主ごとの行。行はどれも同じ物差し（1 マスの量）で描く */
+.bd { padding: 14px; display: grid; gap: 6px; font-size: 0.8125rem; min-width: 0 }
+.bd-sum { margin: 0 0 4px; font: 0.875rem/1.7 var(--font-read) }
+.bd-sum b { font-family: var(--font) }
+.bd-scale { max-width: 100%; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint) }
+.bd-key { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 0.75rem; color: var(--dim) }
+.bd-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.bd-key .u { color: var(--faint) } .bd-key .w { color: var(--yellow) } .bd-key .s { color: var(--red) }
+.bd-rows { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 7ch; gap: 6px 1ch; align-items: center; margin-top: 10px }
+.bd-rows .hd { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1ch; color: var(--faint); font-size: 0.75rem; border-bottom: 1px solid var(--rule-soft) }
+.bd-rows .nm { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bd-rows .v { text-align: right; white-space: nowrap }
+.bd-sw { display: inline-block; width: 10px; height: 10px; flex: none; background: var(--c) }
+.bd-sw.hatch { background: repeating-linear-gradient(135deg, var(--c) 0 1px, transparent 1px 3px) }
+.bd-sw.groove { background: linear-gradient(var(--ui), var(--ui)) center / 100% 2px no-repeat }
+@media (max-width: 560px) { .bd-rows { grid-template-columns: minmax(0, 1fr) 7ch } .bd-rows .nm { grid-column: 1 / -1; margin-bottom: -4px } }
 /* 進捗・スピナー・状態 */
 .prog { display: grid; gap: 2px; font-size: 0.8125rem; min-width: 0 }
 .prog .line { display: flex; gap: 1ch; white-space: nowrap; overflow: hidden }
-.prog .line span:first-child { color: var(--dim) } .prog .line span:last-child { font-weight: 700 }
+.prog .line > span:first-child { color: var(--dim) } .prog .line > span:last-child { font-weight: 700 }
 .prog .line { justify-content: space-between }
 .ledc { display: block; width: 100%; height: 8px }
 .prog .meta { color: var(--dim); font-size: 0.78125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -376,6 +393,8 @@ dialog.dlg[open] { animation: pop var(--t-base) ease-out }
 .hr-lb::before { flex: 0 0 2ch }
 /* トークン・速さ */
 .ansi { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)) }
+.ansi.series { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.ansi.series div { color: var(--fg) } .ansi.series i { display: block; height: 20px; margin-bottom: 6px }
 .ansi div { padding: 8px 6px; font-size: 0.75rem; min-height: 58px; display: flex; flex-direction: column; justify-content: space-between; color: var(--panel) }
 .tok-row { display: grid; grid-template-columns: 18ch minmax(0,1fr); gap: 1ch; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--rule-soft) }
 .tok-row:last-child { border-bottom: 0 }

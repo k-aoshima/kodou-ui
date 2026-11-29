@@ -12,6 +12,8 @@
   --red: #BE3F0E; --green: #00654A; --yellow: #8A5800; --blue: #0058A0; --magenta: #9A3C78; --cyan: #006A8C;
   --accent: var(--blue); --blue-hover: #00477F;
   --red-bg: rgba(190,63,14,.10); --green-bg: rgba(0,101,74,.10); --yellow-bg: rgba(138,88,0,.11); --blue-bg: rgba(0,88,160,.10);
+  /* グラフの系列（塗り）。地に対して 3:1 以上、3 色のどの組も色覚の違いがあっても見分けられる。状態と文字には ANSI の色を使い、系列の色は使わない */
+  --series-1: #1D5FAE; --series-2: #D0501A; --series-3: #0E8C7A; --series-other: #8E9197;
   --font: "JetBrains Mono", "BIZ UDGothic", ui-monospace, Menlo, monospace;
   --font-read: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, "BIZ UDGothic", sans-serif;
   --measure: 38em;
@@ -22,12 +24,14 @@
   --bg: #15171C; --panel: #1A1D23; --fg: #D9DCE3; --dim: #A7ACB6; --faint: #9196A1; --deco: #4B505B; --ui: #707684; --rule: rgba(217,220,227,.28); --rule-soft: rgba(217,220,227,.10);
   --sel-bg: #D9DCE3; --sel-fg: #15171C; --on: var(--panel);
   --red: #FF9670; --green: #2FAA80; --yellow: #EDBE4F; --blue: #72B2FF; --magenta: #E58EC6; --cyan: #5CC6EE;
-  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF; color-scheme: dark } }
+  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF;
+  --series-1: #5A8FF0; --series-2: #E5743F; --series-3: #2AB08E; --series-other: #747983; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #15171C; --panel: #1A1D23; --fg: #D9DCE3; --dim: #A7ACB6; --faint: #9196A1; --deco: #4B505B; --ui: #707684; --rule: rgba(217,220,227,.28); --rule-soft: rgba(217,220,227,.10);
   --sel-bg: #D9DCE3; --sel-fg: #15171C; --on: var(--panel);
   --red: #FF9670; --green: #2FAA80; --yellow: #EDBE4F; --blue: #72B2FF; --magenta: #E58EC6; --cyan: #5CC6EE;
-  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF; color-scheme: dark }
+  --red-bg: rgba(255,150,112,.13); --green-bg: rgba(47,170,128,.13); --yellow-bg: rgba(237,190,79,.12); --blue-bg: rgba(114,178,255,.13); --blue-hover: #9CC8FF;
+  --series-1: #5A8FF0; --series-2: #E5743F; --series-3: #2AB08E; --series-other: #747983; color-scheme: dark }
 @media (prefers-contrast: more) { :root {  /* 高いコントラストを求める設定では、補足の文字と罫線を濃くする。色の並びと役割は変えない */
   --dim: #3A3E45; --faint: #464A52; --ui: #5C5F65; --deco: #84878D; --rule: rgba(32,36,43,.55); --rule-soft: rgba(32,36,43,.25) } }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
@@ -371,11 +375,28 @@ table.t tr.picked td.ck::before { content: "[x]" }
 .meter .lb { color: var(--cyan); font-weight: 700; width: 4ch; flex: none }
 .meter .br { min-width: 0; overflow: hidden }
 .seg-g { font-size: 0.9375rem; letter-spacing: 1px; white-space: nowrap }
+.gauges .unit { grid-column: 1 / -1; font-size: 0.75rem; color: var(--faint) }
+/* 内訳: 上に全体の 1 本、下に持ち主ごとの行。行はどれも同じ物差し（1 マスの量）で描く */
+.bd { padding: 14px; display: grid; gap: 6px; font-size: 0.8125rem; min-width: 0 }
+.bd-sum { margin: 0 0 4px; font: 0.875rem/1.7 var(--font-read) }
+.bd-sum b { font-family: var(--font) }
+.bd-scale { max-width: 100%; display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--faint) }
+.bd-key { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 0.75rem; color: var(--dim) }
+.bd-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap }
+.bd-key .u { color: var(--faint) } .bd-key .w { color: var(--yellow) } .bd-key .s { color: var(--red) }
+.bd-rows { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr) 7ch; gap: 6px 1ch; align-items: center; margin-top: 10px }
+.bd-rows .hd { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 1ch; color: var(--faint); font-size: 0.75rem; border-bottom: 1px solid var(--rule-soft) }
+.bd-rows .nm { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bd-rows .v { text-align: right; white-space: nowrap }
+.bd-sw { display: inline-block; width: 10px; height: 10px; flex: none; background: var(--c) }
+.bd-sw.hatch { background: repeating-linear-gradient(135deg, var(--c) 0 1px, transparent 1px 3px) }
+.bd-sw.groove { background: linear-gradient(var(--ui), var(--ui)) center / 100% 2px no-repeat }
+@media (max-width: 560px) { .bd-rows { grid-template-columns: minmax(0, 1fr) 7ch } .bd-rows .nm { grid-column: 1 / -1; margin-bottom: -4px } }
 
 /* 進捗・スピナー・状態 */
 .prog { display: grid; gap: 2px; font-size: 0.8125rem; min-width: 0 }
 .prog .line { display: flex; gap: 1ch; white-space: nowrap; overflow: hidden }
-.prog .line span:first-child { color: var(--dim) } .prog .line span:last-child { font-weight: 700 }
+.prog .line > span:first-child { color: var(--dim) } .prog .line > span:last-child { font-weight: 700 }
 .prog .line { justify-content: space-between }
 .ledc { display: block; width: 100%; height: 8px }
 .prog .meta { color: var(--dim); font-size: 0.78125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
@@ -463,6 +484,8 @@ dialog.dlg[open] { animation: pop var(--t-base) ease-out }
 
 /* トークン・速さ */
 .ansi { display: grid; grid-template-columns: repeat(8, minmax(0,1fr)) }
+.ansi.series { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.ansi.series div { color: var(--fg) } .ansi.series i { display: block; height: 20px; margin-bottom: 6px }
 .ansi div { padding: 8px 6px; font-size: 0.75rem; min-height: 58px; display: flex; flex-direction: column; justify-content: space-between; color: var(--panel) }
 .tok-row { display: grid; grid-template-columns: 18ch minmax(0,1fr); gap: 1ch; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--rule-soft) }
 .tok-row:last-child { border-bottom: 0 }
@@ -762,15 +785,21 @@ dialog.dlg[open] { animation: pop var(--t-base) ease-out }
 
 <section class="comp" id="c-gauge" data-grp="グラフ">
   <div class="comp-head"><h2>メーター<span class="en">gauge / meter</span></h2><span class="tag t2">中が見える</span></div>
-  <p class="lead">使った量を LED の帯で見せ、数字は実際の値で書きます。境目を超えたことは色に加えて「注意」「危険」の文字でも出します。内訳は斜線、見込みは枠のブロックで延ばします。</p>
+  <p class="lead">使った量を LED の帯で見せ、数字は実際の値で書きます。1 マスの量を決めて書くので、マスを数えれば量が分かります。境目を超えたことは色に加えて「注意」「危険」の文字でも出します。空いた所は塗らずに細い線にし、内訳は斜線、見込みは枠のマスで延ばします。</p>
   <div class="box"><span class="ttl">いま</span><span class="ttl-r"><button class="btn sm" id="gaugeGo">値を動かす</button></span><div class="gauges" id="gauges"></div></div>
+</section>
+
+<section class="comp" id="c-breakdown" data-grp="グラフ">
+  <div class="comp-head"><h2>内訳<span class="en">breakdown</span></h2><span class="tag t2">中が見える</span></div>
+  <p class="lead">全体のうち何が使っているかを、htop の行のように 1 行 1 本の LED の帯で見せます。上の 1 本は全体（使用中・キャッシュ・空き）で、文で言う水準は帯にも線で引きます。下の行はどれも同じ物差し（1 マスの量）で描くので、マスを数えれば比べられます。色を付けるのは 3 つまでで、残りは灰色です。</p>
+  <div class="box"><span class="ttl">メモリ 32 GB</span><div class="bd" id="breakdown"></div></div>
 </section>
 
 <section class="comp" id="c-progress" data-grp="状態">
   <div class="comp-head"><h2>進捗バー<span class="en">progress</span></h2><span class="tag t2">中が見える</span></div>
   <p class="lead">割合だけでなく、件数・かかった時間・今の対象を出します。手順があるものは今どこかを並べます。</p>
   <div class="box" id="progBox"><span class="ttl">見本</span><span class="ttl-r"><button class="btn sm" id="progGo">もう一度</button></span><div class="box-in col">
-    <div class="prog"><div class="line"><span>ビルド</span><span id="pgPct"></span></div><canvas class="ledc" id="pgLed" aria-hidden="true"></canvas><div class="meta" id="pgMeta"></div></div>
+    <div class="prog"><div class="line"><span>ビルド <span class="faint">1 マス 1 ファイル</span></span><span id="pgPct"></span></div><canvas class="ledc" id="pgLed" aria-hidden="true"></canvas><div class="meta" id="pgMeta"></div></div>
     <div class="steps" id="pgSteps"></div>
   </div></div>
 </section>
@@ -934,8 +963,9 @@ dialog.dlg[open] { animation: pop var(--t-base) ease-out }
 
 <section class="comp" id="c-tokens" data-grp="土台">
   <div class="comp-head"><h2>色・文字・余白・動き<span class="en">tokens</span></h2></div>
-  <p class="lead">色は端末の ANSI の並びで持ち、色相は色覚の違いがあっても見分けやすい CUD 寄りにしています。赤と緑は明るさも変えています。各色の下の数字は、地とのコントラスト比です（文字は 4.5 以上）。文字は、データとコマンドが JetBrains Mono と BIZ UDゴシック、文が OS の和文ゴシック（Mac はヒラギノ、Windows は游ゴシック UI）です。</p>
+  <p class="lead">色は端末の ANSI の並びで持ち、色相は色覚の違いがあっても見分けやすい CUD 寄りにしています。赤と緑は明るさも変えています。各色の下の数字は、地とのコントラスト比です（文字は 4.5 以上）。グラフの塗りには、ANSI とは別の系列の色（3 色と「ほか」の灰色）を使います。文字は、データとコマンドが JetBrains Mono と BIZ UDゴシック、文が OS の和文ゴシック（Mac はヒラギノ、Windows は游ゴシック UI）です。</p>
   <div class="box"><span class="ttl">色</span><div class="ansi" id="ansi"></div></div>
+  <div class="box"><span class="ttl">グラフの系列（塗りだけに使う。数字は地とのコントラスト比で、3 以上）</span><div class="ansi series" id="series"></div></div>
   <div class="box"><span class="ttl">文字</span><div class="box-in">
     <div class="tok-row"><span class="lb">--font 13.5</span><span>git rebase -i main  48213  1.24G</span></div>
     <div class="tok-row"><span class="lb">--font 和文</span><span>名前 メモリ 応答時間</span></div>
@@ -1101,40 +1131,72 @@ function virt(box, {
   };
 }
 
-/* LED の帯（Kodou-ui の ledBar。skills/kodou-ui-build/assets/ledbar.js と同じもの）。依存なし。進捗バーとメーターはこれで描く。
-   - 4px のブロックを 2px あけて並べる（高さ 8px）。埋まった所は色、残りは薄い溝。割合はブロックの数で見せ、数字も横に出す。
-   - 内訳（キャッシュ、眠っている分など）は同じ色の斜線で、色だけでなく形でも分ける。
-   - projected: この調子で進んだときの見込み。中を抜いた枠のブロックで延ばす。
-   - stopAt: 止める水準。そこから右は地を薄い赤にし、超えて使った分は赤の斜線。1px の赤い縦線も引く。
+/* LED の帯（Kodou-ui の ledBar。skills/kodou-ui-build/assets/ledbar.js と同じもの）。依存なし。進捗バー・メーター・内訳はこれで描く。
+   - 4px のマスを 2px あけて並べる（高さ 8px）。量は点いたマスの数で見せ、数字も横に出す。
+   - unit: 1 マスの量（0.25 なら 1 マス 0.25 GB）。渡すとマスの数は max / unit に決まり、マスの幅は帯の幅に合わせて広がる。
+     数えられるよう、帯の近くに「1 マス 0.25 GB」と書く。並べる帯どうしは unit と max をそろえる。
+     unit を渡したときは value・max・warnAt・stopAt・projected・elapsed をすべて同じ単位の量で渡す。渡さないときは 0〜1 の割合。
+     幅が足りずにマスが 1px より細くなるなら、unit を大きくする。
+   - 0 より大きい部分は最低 1 マス点ける。端数は最大剰余で配り、点けるマスの合計（全体の量 / unit を丸めた数）は変えない。
+   - 空いた所は塗らない。--ui の 2px の細い線にする（スライダーの空いた溝と同じ）。rest: 'track' なら薄いマスを並べる。
+   - 内訳（キャッシュ、眠っている分など）は同じ色の斜線で、色だけでなく形でも分ける。斜線は 1 本の帯に 1 種類まで。
+   - warnAt / stopAt: 警告と停止の水準。マスの境目に 2px の縦線を引く（警告は --yellow で上に ▲、停止は --red で上に ■）。
+     警告の線から先は地を --red-bg にする（警告が無ければ停止の線から先）。停止の線を超えて使った分は赤の斜線。
+     文で水準を言うなら、帯にも必ず線を引く。線の意味（▲ 警告 など）は帯の近くに文字でも書く。
+   - projected: この調子で進んだときの見込み。中を抜いた枠のマスで延ばす。
    - elapsed: 時間の経過。上に小さな ▼ を置く。
    1 枚の canvas に、整数の位置で、にじまないように描く。色はトークン（CSS 変数）から読むので、明るい地と暗い地の両方で使える。
+   戻り値は { n: マスの数, x(量): その量のマスの境目の位置（px） }。帯の下に文字を置くときに使う。
 
    使い方:
-     ledBar(canvas, { segs: [{ value: 0.48 }, { value: 0.14, hatch: true }], projected: 0.85, stopAt: 0.85, elapsed: 0.62 });
-     ledBar(canvas, { segs: [{ value: done / total }] });          // 進捗
-     ledBar(canvas, { segs: [{ value: used / max, color: 'var(--yellow)' }] });   // 境目を超えたメーター（色に加えて「注意」の文字も横に出す）
+     ledBar(canvas, { segs: [{ value: done }], unit: 1, max: total });                 // 進捗（1 マス 1 件）
+     ledBar(canvas, { segs: [{ value: 13.6, color: 'var(--yellow)' }], unit: 0.25, max: 16 });   // 境目を超えたメーター（色に加えて「注意」の文字も横に出す）
+     ledBar(canvas, { segs: [{ value: 14.5, color: 'var(--fg)' }, { value: 11.2, color: 'var(--ui)', hatch: true }],
+                      unit: 0.5, max: 32, warnAt: 28, stopAt: 30 });                    // 使用中・キャッシュ・空きと、警告と停止の水準
+     ledBar(canvas, { segs: [{ value: 1.2, color: 'var(--series-1)' }], unit: 0.25, max: 14.5 });   // 内訳の 1 行
+     ledBar(canvas, { segs: [{ value: 0.48 }, { value: 0.14, hatch: true }], projected: 0.85, stopAt: 0.85, elapsed: 0.62 });   // 割合で渡す
    大きさが変わったら描き直す: new ResizeObserver(() => ledBar(canvas, opts)).observe(canvas)
 */
-function ledBar(cv, { segs = [], projected = null, stopAt = null, elapsed = null, cell = 4, gap = 2, height = 8 } = {}) {
+function ledBar(cv, { segs = [], unit = null, max = 1, projected = null, warnAt = null, stopAt = null, elapsed = null, rest = 'groove', cell = 4, gap = 2, height = 8 } = {}) {
   const css = getComputedStyle(cv);
   const tok = (v, fb) => { const m = /^var\((--[\w-]+)\)$/.exec(v || ''); return m ? (css.getPropertyValue(m[1]).trim() || fb) : (v || fb) };
-  const accent = tok('var(--accent)', '#0058A0'), red = tok('var(--red)', '#BE3F0E'), fg = tok('var(--fg)', '#20242B'), track = tok('var(--rule-soft)', 'rgba(32,36,43,.10)');
-  const w = cv.clientWidth, top = elapsed != null ? 6 : (stopAt != null ? 2 : 0), H = top + height + (stopAt != null ? 2 : 0), dpr = Math.min(2, devicePixelRatio || 1);
+  const accent = tok('var(--accent)', '#0058A0'), red = tok('var(--red)', '#BE3F0E'), yellow = tok('var(--yellow)', '#8A5800'), fg = tok('var(--fg)', '#20242B');
+  const ui = tok('var(--ui)', '#84878D'), track = tok('var(--rule-soft)', 'rgba(32,36,43,.10)'), zone = tok('var(--red-bg)', 'rgba(190,63,14,.10)');
+  const marks = warnAt != null || stopAt != null;
+  const w = cv.clientWidth, top = elapsed != null || marks ? 6 : 0, H = top + height + (marks ? 2 : 0), dpr = Math.min(2, devicePixelRatio || 1);
   cv.style.height = H + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
   const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, H);
-  const pitch = cell + gap, n = Math.max(1, Math.floor((w + gap) / pitch));
-  let acc = 0; const ends = segs.filter(x => x.value > 0).map(x => (acc += x.value, [acc, x]));
+  // マスの数と間隔。unit があれば数を max / unit に決め、幅に合わせてマスを広げる
+  const n = unit ? Math.max(1, Math.ceil(max / unit - 1e-9)) : Math.max(1, Math.floor((w + gap) / (cell + gap)));
+  const pitch = unit ? Math.max(gap + 1, Math.floor((w + gap) / n)) : cell + gap, cw = pitch - gap, per = unit || 1 / n;
+  const at = v => Math.max(0, Math.min(n, Math.round(v / per)));          // 量 → マスの数
+  const edge = k => k === 0 ? 0 : k * pitch - gap;                        // k マス目の手前の隙間の左端
+  // 点けるマスの数: 0 より大きい部分は最低 1 マス、端数は最大剰余で配り、合計は全体を丸めた数のまま
+  const raw = segs.map(s => Math.max(0, s.value || 0) / per), live = raw.map((r, i) => i).filter(i => raw[i] > 0);
+  const frac = i => raw[i] - Math.floor(raw[i]);
+  const cnt = raw.map(r => r > 0 ? Math.max(1, Math.floor(r)) : 0);
+  let left = Math.min(n, Math.max(live.length, Math.round(raw.reduce((a, b) => a + b, 0)))) - cnt.reduce((a, b) => a + b, 0);
+  const byFrac = live.slice().sort((a, b) => frac(b) - frac(a));
+  for (let k = 0; left > 0 && byFrac.length; k = (k + 1) % byFrac.length) { cnt[byFrac[k]]++; left-- }
+  while (left < 0) { const i = byFrac.slice().reverse().find(j => cnt[j] > 1); if (i == null) break; cnt[i]--; left++ }
+  const lit = []; segs.forEach((s, i) => { for (let j = 0; j < cnt[i]; j++) lit.push(s) });
   const hatch = (x, y, ww, hh, c) => { ctx.fillStyle = c; for (let yy = 0; yy < hh; yy++) for (let xx = yy % 3; xx < ww; xx += 3) ctx.fillRect(x + xx, y + yy, 1, 1) };
+  const zoneK = warnAt != null ? at(warnAt) : stopAt != null ? at(stopAt) : null, stopK = stopAt != null ? at(stopAt) : null;
+  if (zoneK != null && zoneK < n) { ctx.fillStyle = zone; ctx.fillRect(edge(zoneK), top, n * pitch - gap - edge(zoneK), height) }
+  const pk = projected != null ? at(projected) : 0, on = Math.min(n, lit.length);
   for (let i = 0; i < n; i++) {
-    const x = Math.round(i * pitch), mid = (i + .5) / n, over = stopAt != null && mid > stopAt;
-    ctx.fillStyle = track; ctx.fillRect(x, top, cell, height);
-    if (over) { ctx.globalAlpha = .14; ctx.fillStyle = red; ctx.fillRect(x, top, cell, height); ctx.globalAlpha = 1 }
-    const hit = mid <= acc ? ends.find(e => mid <= e[0]) : null;
-    if (hit) { const c = tok(hit[1].color, accent); if (over || hit[1].hatch) hatch(x, top, cell, height, over ? red : c); else { ctx.fillStyle = c; ctx.fillRect(x, top, cell, height) } }
-    else if (projected != null && mid <= projected) { ctx.globalAlpha = .8; ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.strokeRect(x + .5, top + .5, cell - 1, height - 1); ctx.globalAlpha = 1 }
+    const x = i * pitch;
+    if (i < on) { const s = lit[i], c = tok(s.color, accent), over = stopK != null && i >= stopK; if (over || s.hatch) hatch(x, top, cw, height, over ? red : c); else { ctx.fillStyle = c; ctx.fillRect(x, top, cw, height) } }
+    else if (i < pk) { ctx.globalAlpha = .8; ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.strokeRect(x + .5, top + .5, cw - 1, height - 1); ctx.globalAlpha = 1 }
+    else if (rest === 'track') { ctx.fillStyle = track; ctx.fillRect(x, top, cw, height) }
   }
-  if (stopAt != null) { ctx.fillStyle = red; ctx.fillRect(Math.round(w * Math.min(1, stopAt)), top - 2, 1, height + 4) }
-  if (elapsed != null) { ctx.fillStyle = fg; const cx = Math.round(w * Math.min(1, Math.max(0, elapsed))); for (let k = 0; k < 4; k++) ctx.fillRect(cx - (3 - k), k, 7 - 2 * k, 1) }
+  const g0 = Math.max(on, pk);
+  if (rest === 'groove' && g0 < n) { ctx.fillStyle = ui; ctx.fillRect(g0 * pitch, top + Math.floor(height / 2) - 1, n * pitch - gap - g0 * pitch, 2) }
+  const line = (k, c) => { ctx.fillStyle = c; ctx.fillRect(edge(k), top - 2, 2, height + 4); return edge(k) + 1 };
+  if (warnAt != null) { const cx = line(at(warnAt), yellow); for (let r = 0; r < 4; r++) ctx.fillRect(cx - r - 1, r, 2 * r + 2, 1) }   // ▲
+  if (stopAt != null) { const cx = line(stopK, red); ctx.fillRect(cx - 3, 0, 6, 4) }                                                  // ■
+  if (elapsed != null) { ctx.fillStyle = fg; const cx = edge(at(elapsed)) + 1; for (let k = 0; k < 4; k++) ctx.fillRect(cx - (3 - k), k, 7 - 2 * k, 1) }
+  return { n, x: v => edge(at(v)) + 1 };
 }
 
 /* ドット絵のアイコン: 8×8（PX）と 12×12（PX12）の格子。マスは行ごとにまとめた path */
@@ -1850,20 +1912,44 @@ const showTip = (t, x, y, html) => { t.hidden = false; t.innerHTML = html; t.sty
   $('#hist').innerHTML = H.map(([l, n], i) => `<span class="lb">${l}</span><span class="b${i >= 4 ? ' hot' : ''}" title="${l}: ${n}件">${bar(n)}</span><span class="n">${n}${i >= 4 ? ' ▲' : '  '}</span>`).join('') + `<span></span><span class="scale"><span>0</span><span>30</span><span>60</span><span>90</span><span>120件</span></span><span></span><span></span><span class="faint" style="font-size:.75rem">▲ 100ms 以上（遅い）</span><span></span>`;
 })();
 
-/* メーター: LED の帯。境目を超えたら色に加えて「注意」「危険」の文字でも出す。使用量は内訳・見込み・止める水準・今の時点まで描く */
+/* メーター: LED の帯。1 マスの量を決めて書く。境目を超えたら色に加えて「注意」「危険」の文字でも出す。使用量は内訳・見込み・止める水準・今の時点まで描く */
 (() => {
   const G = { mem: 13.6, swp: 1.6, cpu: 38, disk: 412 };
   const lv = r => r >= .85 ? ['var(--red)', ' <b class="c-red">危険</b>'] : r >= .6 ? ['var(--yellow)', ' <b class="c-yellow">注意</b>'] : ['var(--accent)', ''];
-  const rows = [['Mem', () => G.mem / 16, () => `${G.mem}/16G`], ['Swp', () => G.swp / 4, () => `${G.swp}/4G`], ['CPU', () => G.cpu / 100, () => `${G.cpu}%`], ['Disk', () => G.disk / 512, () => `${G.disk}/512G`]];
+  // [名前, 今の量, 上限, 1 マスの量, 数字]
+  const rows = [['Mem', () => G.mem, 16, .5, () => `${G.mem}/16G`], ['Swp', () => G.swp, 4, .125, () => `${G.swp}/4G`], ['CPU', () => G.cpu, 100, 4, () => `${G.cpu}%`], ['Disk', () => G.disk, 512, 16, () => `${G.disk}/512G`]];
   $('#gauges').innerHTML = rows.map(([l], k) => `<div class="meter"><span class="lb">${l}</span><canvas class="ledc" data-g="${k}" aria-hidden="true"></canvas><span class="v" data-v="${k}"></span></div>`).join('')
-    + `<div class="meter wide"><span class="lb">週</span><canvas class="ledc" id="useLed" aria-hidden="true"></canvas><span class="v">62%</span><span class="note">今週の使用量。斜線はキャッシュの分、枠のブロックはこの調子で進んだときの見込み、▼が今の時点、赤い線が止める水準（85%）です。</span></div>`;
+    + `<div class="unit">1 マス: Mem 0.5G・Swp 128M・CPU 4%・Disk 16G</div>`
+    + `<div class="meter wide"><span class="lb">週</span><canvas class="ledc" id="useLed" aria-hidden="true"></canvas><span class="v">62%</span><span class="note">今週の使用量（1 マス 2%）。斜線はキャッシュの分、枠のマスはこの調子で進んだときの見込み、▼が今の時点、■ と赤い線が止める水準（85%）です。</span></div>`;
   const draw = () => {
-    rows.forEach(([l, r, v], k) => { const x = r(), [c, w] = lv(x); ledBar($(`[data-g="${k}"]`), { segs: [{ value: x, color: c }] }); $(`[data-v="${k}"]`).innerHTML = v() + w });
-    ledBar($('#useLed'), { segs: [{ value: .48 }, { value: .14, hatch: true }], projected: .85, stopAt: .85, elapsed: .62 });
+    rows.forEach(([l, now, max, unit, v], k) => { const x = now(), [c, w] = lv(x / max); ledBar($(`[data-g="${k}"]`), { segs: [{ value: x, color: c }], unit, max }); $(`[data-v="${k}"]`).innerHTML = v() + w });
+    ledBar($('#useLed'), { segs: [{ value: 48 }, { value: 14, hatch: true }], unit: 2, max: 100, projected: 85, stopAt: 85, elapsed: 62 });
   };
   draw();
   new ResizeObserver(() => draw()).observe($('#gauges'));
   $('#gaugeGo').addEventListener('click', () => { G.mem = +(8 + Math.random() * 8).toFixed(1); G.swp = +(Math.random() * 3).toFixed(1); G.cpu = Math.round(Math.random() * 100); G.disk = Math.round(200 + Math.random() * 300); frame('g', draw); sl.msg(`Mem ${G.mem}G  CPU ${G.cpu}%`) });
+})();
+
+/* 内訳: 上は全体の 1 本（使用中・キャッシュ・空き、警告と停止の線）、下は持ち主ごとに 1 行。行はどれも 1 マス 0.25 GB、幅いっぱいが使用中の合計 */
+(() => {
+  const TOTAL = 32, WARN = 4, STOP = 2, CACHE = 11.2, EMPTY = 6.2;   // 警告と停止は「空きがこれを割ったら」。空きはキャッシュと何も入っていない分の和
+  const R = [['Claude', 1.2, 'var(--series-1)'], ['Claude が動かしている処理', .3, 'var(--series-2)'], ['ローカル LLM', .6, 'var(--series-3)'], ['ほかのアプリ・システム', 12.4, 'var(--series-other)']];
+  const used = +R.reduce((a, r) => a + r[1], 0).toFixed(1), free = +(CACHE + EMPTY).toFixed(1), toWarn = +(free - WARN).toFixed(1);
+  const gb = v => `${v.toFixed(1)} GB`;
+  $('#breakdown').innerHTML = `<p class="bd-sum">空き <b>${gb(free)}</b>（キャッシュ ${gb(CACHE)} を含む）。あと <b>${gb(toWarn)}</b> 使うと警告の水準です。</p>
+    <canvas class="ledc" id="bdTotal" role="img" aria-label="メモリ ${TOTAL} GB のうち使用中 ${gb(used)}、キャッシュ ${gb(CACHE)}、何も入っていない ${gb(EMPTY)}。警告は空き ${WARN} GB、停止は空き ${STOP} GB"></canvas>
+    <div class="bd-scale" id="bdScale"><span>0</span><span>${TOTAL} GB</span></div>
+    <div class="bd-key"><span class="u">1 マス 0.5 GB</span><span><i class="bd-sw" style="--c:var(--fg)"></i>使用中 ${gb(used)}</span><span><i class="bd-sw hatch" style="--c:var(--ui)"></i>キャッシュ ${gb(CACHE)}（必要になれば空く）</span><span><i class="bd-sw groove"></i>何も入っていない ${gb(EMPTY)}</span></div>
+    <div class="bd-key"><span class="w">▲ 警告 空き ${WARN} GB</span><span class="s">■ 停止 空き ${STOP} GB</span></div>
+    <div class="bd-rows"><div class="hd"><span>使用中 ${gb(used)} の内訳</span><span>1 マス 0.25 GB</span></div>
+    ${R.map(([n, v, c], k) => `<div class="nm"><i class="bd-sw" style="--c:${c}"></i>${n}</div><canvas class="ledc" data-bd="${k}" aria-hidden="true"></canvas><div class="v">${gb(v)}</div>`).join('')}</div>`;
+  const draw = () => {
+    const t = ledBar($('#bdTotal'), { segs: [{ value: used, color: 'var(--fg)' }, { value: CACHE, color: 'var(--ui)', hatch: true }], unit: .5, max: TOTAL, warnAt: TOTAL - WARN, stopAt: TOTAL - STOP, height: 10 });
+    $('#bdScale').style.width = t.x(TOTAL) + 'px';   // 目盛りの右端を、帯の最後のマスにそろえる
+    R.forEach(([, v, c], k) => ledBar($(`[data-bd="${k}"]`), { segs: [{ value: v, color: c }], unit: .25, max: used }));
+  };
+  draw();
+  new ResizeObserver(() => draw()).observe($('#breakdown'));
 })();
 
 /* 進捗 */
@@ -1873,7 +1959,7 @@ const showTip = (t, x, y, html) => { t.hidden = false; t.innerHTML = html; t.sty
   stepsEl.innerHTML = STEPS.map((x, j) => `<span data-j="${j}"></span>${j < STEPS.length - 1 ? '<span class="faint">─</span>' : ''}`).join('');
   const draw = () => {
     const done = i >= N;
-    ledBar($('#pgLed'), { segs: [{ value: i / N }] });
+    ledBar($('#pgLed'), { segs: [{ value: i }], unit: 1, max: N });
     $('#pgPct').textContent = `${Math.round(i / N * 100)}%`;
     $('#pgMeta').textContent = done ? `${N}/${N} ファイル  ${((performance.now() - t0) / 1000).toFixed(1)}秒  終わりました` : `${i}/${N} ファイル  ${((performance.now() - t0) / 1000).toFixed(1)}秒  いま: src/ui/part-${String(i + 1).padStart(2, '0')}.tsx`;
     const s = done ? STEPS.length : Math.min(STEPS.length - 1, Math.floor(i / N * STEPS.length));
@@ -1999,7 +2085,12 @@ for (const h of $$('.tt-host')) { const on = () => h.classList.remove('tt-off');
   const A = [['0', 'fg', '--fg'], ['1', 'red', '--red'], ['2', 'green', '--green'], ['3', 'yellow', '--yellow'], ['4', 'blue', '--blue'], ['5', 'magenta', '--magenta'], ['6', 'cyan', '--cyan'], ['7', 'dim', '--dim']];
   const lum = h => { const m = h.match(/[0-9a-f]{2}/gi); if (!m) return 0; const [r, g, b] = m.slice(0, 3).map(x => { const c = parseInt(x, 16) / 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4 }); return .2126 * r + .7152 * g + .0722 * b };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
-  const draw = () => { const bg = css('--bg'); $('#ansi').innerHTML = A.map(([n, nm, t]) => `<div style="background:var(${t})"><b>${n}</b><span>${nm}<br>${css(t)}<br>${ratio(css(t), bg).toFixed(1)}:1</span></div>`).join('') };
+  const S = [['series-1', '1'], ['series-2', '2'], ['series-3', '3'], ['series-other', 'ほか']];
+  const draw = () => {
+    const bg = css('--bg'), panel = css('--panel');
+    $('#ansi').innerHTML = A.map(([n, nm, t]) => `<div style="background:var(${t})"><b>${n}</b><span>${nm}<br>${css(t)}<br>${ratio(css(t), bg).toFixed(1)}:1</span></div>`).join('');
+    $('#series').innerHTML = S.map(([t, n]) => `<div><i style="background:var(--${t})"></i><span><b>${n}</b> --${t}<br>${css('--' + t)}<br>${ratio(css('--' + t), panel).toFixed(1)}:1</span></div>`).join('');
+  };
   draw();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

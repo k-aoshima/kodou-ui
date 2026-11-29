@@ -1,6 +1,6 @@
 # KodouUI（Swift）
 
-Kodou-ui の部品を、macOS の SwiftUI と AppKit で使う版です。見本帳の 36 部品がそろっています。macOS 14 以上で動きます。
+Kodou-ui の部品を、macOS の SwiftUI と AppKit で使う版です。見本帳の 37 部品がそろっています。macOS 14 以上で動きます。
 
 部品ごとの型・SwiftUI と AppKit のどちらで作ったか・決まりの要点・自分のプロジェクトへの入れ方は、スキルの `skills/kodou-ui-build/references/swift.md` にあります。スキルだけを入れた環境でも使えるよう、`tools/build-assets.py` がこのフォルダの中身を `skills/kodou-ui-build/assets/swift/KodouUI/` に写します。
 
@@ -15,7 +15,7 @@ Kodou-ui の部品を、macOS の SwiftUI と AppKit で使う版です。見本
 | `Select.swift` | セレクト・コンボボックス（候補は NSTableView）・メニュー |
 | `Button.swift`、`Check.swift`、`Input.swift`、`Entry.swift` | ボタン、チェック・ラジオ・スイッチ、テキスト入力、スライダー・数値・テキストエリア・タグ入力 |
 | `Nav.swift`、`Tooltip.swift`、`Dialog.swift`、`Toast.swift` | タブ・パンくず・ページ送り、ツールチップ、確認、トースト |
-| `Status.swift`、`Bars.swift`、`Lines.swift`、`LineChart.swift` | 通知の帯・バッジ・進捗・スピナー・メーター・空の状態、棒グラフ・ヒストグラム・スパークライン、折れ線、点の多いグラフ |
+| `Status.swift`、`Breakdown.swift`、`Bars.swift`、`Lines.swift`、`LineChart.swift` | 通知の帯・バッジ・LED の帯・進捗・スピナー・メーター・空の状態、内訳、棒グラフ・ヒストグラム・スパークライン、折れ線、点の多いグラフ |
 | `Bits.swift`、`Box.swift`、`StatusLine.swift`、`Icon.swift` | キーと値・キーの表示・区切り線、枠、ステータスライン、アイコン |
 
 色は SwiftUI では `KD.fg`、AppKit では `KodouColor.fg` のように書きます。どちらも外観が変わると自動で替わります。

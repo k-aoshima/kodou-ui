@@ -22,6 +22,10 @@ colors:
   cyan: "#006A8C"
   accent: "#0058A0"
   accent-hover: "#00477F"
+  series-1: "#1D5FAE"
+  series-2: "#D0501A"
+  series-3: "#0E8C7A"
+  series-other: "#8E9197"
   dark:
     neutral: "#15171C"
     surface: "#1A1D23"
@@ -40,6 +44,10 @@ colors:
     cyan: "#5CC6EE"
     accent: "#72B2FF"
     accent-hover: "#9CC8FF"
+    series-1: "#5A8FF0"
+    series-2: "#E5743F"
+    series-3: "#2AB08E"
+    series-other: "#747983"
 typography:
   data:
     fontFamily: JetBrains Mono, BIZ UDGothic, ui-monospace, monospace
@@ -123,7 +131,7 @@ components:
 
 ## Colors
 
-明るい地を標準にし、暗い地は `prefers-color-scheme` と `data-theme="dark"` で切り替えます。読ませる文字は地に対して 4.5:1 以上、部品の境界とフォーカスは 3:1 以上です。色は ANSI の並びで、色相は CUD（カラーユニバーサルデザイン）寄りにしています。状態を色だけで伝えず、`[FAIL]` のような文字か記号を必ず添えます。`deco` は罫線とかっこ専用で、文字には使いません。
+明るい地を標準にし、暗い地は `prefers-color-scheme` と `data-theme="dark"` で切り替えます。読ませる文字は地に対して 4.5:1 以上、部品の境界とフォーカスは 3:1 以上です。色は ANSI の並びで、色相は CUD（カラーユニバーサルデザイン）寄りにしています。状態を色だけで伝えず、`[FAIL]` のような文字か記号を必ず添えます。`deco` は罫線とかっこ専用で、文字には使いません。グラフと LED の帯の塗りには `series-1`〜`series-3`（青・朱・青緑）を使い、4 つ目からは `series-other` の灰色にまとめます。系列の色は地に対して 3:1 以上で、文字と状態には使いません。
 
 ## Typography
 
@@ -147,7 +155,7 @@ components:
 
 ## Components
 
-部品は 36 種類あります。使いどころと決まりは `kodou-ui-build` の `references/components.md` に、部品ごとの作り（HTML・CSS・JS）は `assets/components/` にあります。触って試せる見本は Kodou-ui のリポジトリの `catalog/index.html` です。
+部品は 37 種類あります。使いどころと決まりは `kodou-ui-build` の `references/components.md` に、部品ごとの作り（HTML・CSS・JS）は `assets/components/` にあります。触って試せる見本は Kodou-ui のリポジトリの `catalog/index.html` です。
 
 ## Do's and Don'ts
 

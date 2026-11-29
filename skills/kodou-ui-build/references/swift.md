@@ -31,12 +31,13 @@ macOS のネイティブのツールを Kodou-ui で作るときの決まり。�
 色・間隔・動きの長さは `swift/Sources/KodouUI/Tokens.swift` にある。見本帳の `:root` から `tools/build-assets.py` が書き出すので、手で直さない。
 
 - SwiftUI では `KD.fg`、AppKit では `KodouColor.fg` と書く。どちらも明・暗・高いコントラスト（明と暗）で自動で替わる。`Color(red:green:blue:)` や `NSColor(srgbRed:...)` で色を直に書かない。
+- グラフと LED の帯の塗りは `KD.series1`〜`KD.series3` と `KD.seriesOther`。文字と状態には `KD.red` などの ANSI の色を使い、系列の色は使わない。
 - 間隔は `KodouSpace.s1`〜`s6`（4〜32pt）、動きは `KodouMotion.fast`・`base`。
 - 書体は `KodouFont.mono(13)`（桁をそろえる所。JetBrains Mono が無ければ SF Mono）と `KodouFont.read(14)`（文として読む所。システムの書体で、和文はヒラギノ角ゴ）。SwiftUI では `.font(.kdMono(13))`。データは 12pt 以上、文は 14pt 以上にする。
 
 ## 部品
 
-見本帳の 36 部品と、それぞれの Swift の型。「作り」は、SwiftUI で作ったか、AppKit を包んだか。決まりは `components.md` と同じで、ここには要点だけを書く。
+見本帳の 37 部品と、それぞれの Swift の型。「作り」は、SwiftUI で作ったか、AppKit を包んだか。決まりは `components.md` と同じで、ここには要点だけを書く。
 
 | 部品 | 型 | 作り | 決まりの要点 |
 |---|---|---|---|
@@ -60,8 +61,9 @@ macOS のネイティブのツールを Kodou-ui で作るときの決まり。�
 | 点の多いグラフ | `KodouLineChart` ＋ `KodouSeries` | SwiftUI（Canvas） | 描く幅の 1 列に 1 本。境目を超えた列は色を替える。VoiceOver には最小・最大・平均を読む |
 | スパークライン | `KodouSparkline` | SwiftUI | ▁〜█ の文字。今の値と最大を必ず数字で添える |
 | ヒストグラム | `KodouHistogram` | SwiftUI | 8 分の 1 の刻みで端数まで描き、件数を横に出す。遅い区間は色に加えて ▲ |
-| メーター | `KodouMeter` | SwiftUI（Canvas） | LED の帯と実際の値。境目を超えたら色に加えて「注意」「危険」の文字 |
-| 進捗バー | `KodouProgress` | SwiftUI（Canvas） | 割合に加えて件数・時間・今の対象。手順があれば今どこかを並べる |
+| メーター | `KodouMeter` | SwiftUI（Canvas） | LED の帯と実際の値。`unit:` で 1 マスの量を決め、近くに書く。境目を超えたら色に加えて「注意」「危険」の文字 |
+| 内訳 | `KodouBreakdown`、`KodouLedBar`、`KodouSwatch` | SwiftUI（Canvas） | 持ち主ごとに 1 行 1 本の帯を同じ 1 マスの量で描く。全体の帯は `KodouLedBar` に `warnAt:`・`stopAt:` を渡して水準の線を引く。色付きは 3 行まで |
+| 進捗バー | `KodouProgress` | SwiftUI（Canvas） | 割合に加えて件数・時間・今の対象。手順があれば今どこかを並べる。件数が幅に収まるなら `unit: 1` で 1 マス 1 件 |
 | スピナー | `KodouSpinner` | SwiftUI | 1 秒未満は出さない（`delay`）。何をしているかと件数か経過時間を添える。窓が隠れたら止め、動きを減らす設定では回さない |
 | バッジと状態 | `KodouBadge`、`KodouCount`、`KodouStatusDot`、`KodouBootLine` | SwiftUI | 塗りと枠。状態は色だけでなく記号（✓ ✗ ● ◐ ■ ○）や文字でも示す |
 | 通知の帯 | `KodouAlert` | SwiftUI | [INFO] [ OK ] [WARN] [FAIL] の文字と色。何が起きたかとどう直すかを書き、生のログは折りたたんで残す |

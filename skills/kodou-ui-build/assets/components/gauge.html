@@ -16,7 +16,7 @@
 <main class="kd-page">
 <section class="comp" id="c-gauge" data-grp="グラフ">
   <div class="comp-head"><h2>メーター<span class="en">gauge / meter</span></h2><span class="tag t2">中が見える</span></div>
-  <p class="lead">使った量を LED の帯で見せ、数字は実際の値で書きます。境目を超えたことは色に加えて「注意」「危険」の文字でも出します。内訳は斜線、見込みは枠のブロックで延ばします。</p>
+  <p class="lead">使った量を LED の帯で見せ、数字は実際の値で書きます。1 マスの量を決めて書くので、マスを数えれば量が分かります。境目を超えたことは色に加えて「注意」「危険」の文字でも出します。空いた所は塗らずに細い線にし、内訳は斜線、見込みは枠のマスで延ばします。</p>
   <div class="box"><span class="ttl">いま</span><span class="ttl-r"><button class="btn sm" id="gaugeGo">値を動かす</button></span><div class="gauges" id="gauges"></div></div>
 </section>
 </main>
@@ -26,16 +26,18 @@
 <script src="../kodou.js"></script>
 <script src="../icons.js"></script>
 <script>
-/* メーター: LED の帯。境目を超えたら色に加えて「注意」「危険」の文字でも出す。使用量は内訳・見込み・止める水準・今の時点まで描く */
+/* メーター: LED の帯。1 マスの量を決めて書く。境目を超えたら色に加えて「注意」「危険」の文字でも出す。使用量は内訳・見込み・止める水準・今の時点まで描く */
 (() => {
   const G = { mem: 13.6, swp: 1.6, cpu: 38, disk: 412 };
   const lv = r => r >= .85 ? ['var(--red)', ' <b class="c-red">危険</b>'] : r >= .6 ? ['var(--yellow)', ' <b class="c-yellow">注意</b>'] : ['var(--accent)', ''];
-  const rows = [['Mem', () => G.mem / 16, () => `${G.mem}/16G`], ['Swp', () => G.swp / 4, () => `${G.swp}/4G`], ['CPU', () => G.cpu / 100, () => `${G.cpu}%`], ['Disk', () => G.disk / 512, () => `${G.disk}/512G`]];
+  // [名前, 今の量, 上限, 1 マスの量, 数字]
+  const rows = [['Mem', () => G.mem, 16, .5, () => `${G.mem}/16G`], ['Swp', () => G.swp, 4, .125, () => `${G.swp}/4G`], ['CPU', () => G.cpu, 100, 4, () => `${G.cpu}%`], ['Disk', () => G.disk, 512, 16, () => `${G.disk}/512G`]];
   $('#gauges').innerHTML = rows.map(([l], k) => `<div class="meter"><span class="lb">${l}</span><canvas class="ledc" data-g="${k}" aria-hidden="true"></canvas><span class="v" data-v="${k}"></span></div>`).join('')
-    + `<div class="meter wide"><span class="lb">週</span><canvas class="ledc" id="useLed" aria-hidden="true"></canvas><span class="v">62%</span><span class="note">今週の使用量。斜線はキャッシュの分、枠のブロックはこの調子で進んだときの見込み、▼が今の時点、赤い線が止める水準（85%）です。</span></div>`;
+    + `<div class="unit">1 マス: Mem 0.5G・Swp 128M・CPU 4%・Disk 16G</div>`
+    + `<div class="meter wide"><span class="lb">週</span><canvas class="ledc" id="useLed" aria-hidden="true"></canvas><span class="v">62%</span><span class="note">今週の使用量（1 マス 2%）。斜線はキャッシュの分、枠のマスはこの調子で進んだときの見込み、▼が今の時点、■ と赤い線が止める水準（85%）です。</span></div>`;
   const draw = () => {
-    rows.forEach(([l, r, v], k) => { const x = r(), [c, w] = lv(x); ledBar($(`[data-g="${k}"]`), { segs: [{ value: x, color: c }] }); $(`[data-v="${k}"]`).innerHTML = v() + w });
-    ledBar($('#useLed'), { segs: [{ value: .48 }, { value: .14, hatch: true }], projected: .85, stopAt: .85, elapsed: .62 });
+    rows.forEach(([l, now, max, unit, v], k) => { const x = now(), [c, w] = lv(x / max); ledBar($(`[data-g="${k}"]`), { segs: [{ value: x, color: c }], unit, max }); $(`[data-v="${k}"]`).innerHTML = v() + w });
+    ledBar($('#useLed'), { segs: [{ value: 48 }, { value: 14, hatch: true }], unit: 2, max: 100, projected: 85, stopAt: 85, elapsed: 62 });
   };
   draw();
   new ResizeObserver(() => draw()).observe($('#gauges'));

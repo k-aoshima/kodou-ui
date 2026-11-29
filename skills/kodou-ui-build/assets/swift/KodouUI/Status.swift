@@ -130,24 +130,103 @@ public struct KodouEmpty<Actions: View>: View {
     }
 }
 
-/// LED の帯。埋まった分は細い縦の目盛りを並べ、空いた分は薄い目盛りにする（進捗バーとメーターが使う）
-struct KodouLedBar: View {
-    let fraction: Double
-    var color: Color = KD.blue
-    var height: CGFloat = 8
-    var body: some View {
+/// LED の帯の 1 つの部分。hatch は同じ色の斜線（キャッシュなどの内訳。斜線は 1 本の帯に 1 種類まで）
+public struct KodouLedPart {
+    public let value: Double
+    public let color: Color
+    public let hatch: Bool
+    public init(_ value: Double, color: Color = KD.accent, hatch: Bool = false) { self.value = value; self.color = color; self.hatch = hatch }
+}
+
+/// LED の帯（Web の ledBar と同じ決まり）。進捗バー・メーター・内訳が使う。
+/// - 4pt のマスを 2pt あけて並べる（高さ 8pt）。量は点いたマスの数で見せ、数字も横に出す。
+/// - unit: 1 マスの量。渡すとマスの数は max / unit に決まり、マスの幅は帯の幅に合わせて広がる。帯の近くに「1 マス 0.25 GB」と書き、
+///   並べる帯どうしは unit と max をそろえる。unit が無いときは値・水準を 0〜1 の割合で渡す（max は 1）。
+/// - 0 より大きい部分は最低 1 マス点ける。端数は最大剰余で配り、点けるマスの合計は変えない。
+/// - 空いた所は塗らず、KD.ui の 2pt の細い線にする（スライダーの空いた溝と同じ）。
+/// - warnAt / stopAt: 警告と停止の水準。マスの境目に 2pt の縦線（警告は KD.yellow で上に ▲、停止は KD.red で上に ■）。
+///   警告の線から先は地を KD.redBg にする（警告が無ければ停止の線から先）。停止の線を超えて使った分は赤の斜線。
+///   文で水準を言うなら帯にも線を引き、線の意味（▲ 警告 など）は帯の近くに文字でも書く
+public struct KodouLedBar: View {
+    let parts: [KodouLedPart]
+    let max: Double
+    let unit: Double?
+    let warnAt: Double?
+    let stopAt: Double?
+    let height: CGFloat
+    static let cell: CGFloat = 4, gap: CGFloat = 2
+    public init(_ parts: [KodouLedPart], max: Double = 1, unit: Double? = nil, warnAt: Double? = nil, stopAt: Double? = nil, height: CGFloat = 8) {
+        self.parts = parts; self.max = max; self.unit = unit; self.warnAt = warnAt; self.stopAt = stopAt; self.height = height
+    }
+    /// 1 色だけの帯（割合で渡す）
+    public init(fraction: Double, color: Color = KD.accent, height: CGFloat = 8) {
+        self.init([KodouLedPart(fraction, color: color)], height: height)
+    }
+
+    /// それぞれの部分に点けるマスの数。raw は「量 / 1 マスの量」。0 より大きい部分は最低 1 マス、端数は最大剰余で配り、
+    /// 合計は raw の和を丸めた数（n まで）にする
+    public static func cells(_ raw: [Double], limit n: Int) -> [Int] {
+        let live = raw.indices.filter { raw[$0] > 0 }
+        var c = raw.map { $0 > 0 ? Swift.max(1, Int($0.rounded(.down))) : 0 }
+        let total = Swift.min(n, Swift.max(live.count, Int(raw.reduce(0, +).rounded())))
+        var left = total - c.reduce(0, +)
+        let frac = { (i: Int) in raw[i] - raw[i].rounded(.down) }
+        let order = live.sorted { frac($0) > frac($1) }
+        var k = 0
+        while left > 0 && !order.isEmpty { c[order[k % order.count]] += 1; left -= 1; k += 1 }
+        while left < 0 { guard let i = order.reversed().first(where: { c[$0] > 1 }) else { break }; c[i] -= 1; left += 1 }
+        return c
+    }
+
+    var marks: Bool { warnAt != nil || stopAt != nil }
+
+    public var body: some View {
         Canvas { ctx, size in
-            let step: CGFloat = 4, n = Int(size.width / step)
-            let on = Int((Double(n) * min(1, max(0, fraction))).rounded())
-            var a = Path(), b = Path()
-            for i in 0..<n {
-                let r = CGRect(x: CGFloat(i) * step, y: 0, width: 2, height: size.height)
-                if i < on { a.addRect(r) } else { b.addRect(r) }
+            let gap = Self.gap, top: CGFloat = marks ? 6 : 0, w = size.width
+            let n = unit.map { Swift.max(1, Int((max / $0 - 1e-9).rounded(.up))) } ?? Swift.max(1, Int((w + gap) / (Self.cell + gap)))
+            let pitch = unit != nil ? Swift.max(gap + 1, ((w + gap) / CGFloat(n)).rounded(.down)) : Self.cell + gap
+            let cw = pitch - gap, per = unit ?? (1 / Double(n))
+            let at = { (v: Double) in Swift.max(0, Swift.min(n, Int((v / per).rounded()))) }
+            let edge = { (k: Int) -> CGFloat in k == 0 ? 0 : CGFloat(k) * pitch - gap }
+            let end = CGFloat(n) * pitch - gap
+            let cnt = Self.cells(parts.map { Swift.max(0, $0.value) / per }, limit: n)
+            var lit: [KodouLedPart] = []
+            for (i, p) in parts.enumerated() { lit += Array(repeating: p, count: cnt[i]) }
+            let zoneK = warnAt.map(at) ?? stopAt.map(at), stopK = stopAt.map(at)
+            if let z = zoneK, z < n { ctx.fill(Path(CGRect(x: edge(z), y: top, width: end - edge(z), height: height)), with: .color(KD.redBg)) }
+            let on = Swift.min(n, lit.count)
+            for i in 0..<on {
+                let r = CGRect(x: CGFloat(i) * pitch, y: top, width: cw, height: height)
+                let over = stopK.map { i >= $0 } ?? false
+                if over || lit[i].hatch { ctx.fill(Self.hatch(r), with: .color(over ? KD.red : lit[i].color)) }
+                else { ctx.fill(Path(r), with: .color(lit[i].color)) }
             }
-            ctx.fill(a, with: .color(color)); ctx.fill(b, with: .color(KD.deco.opacity(0.6)))
+            if on < n {
+                let x = CGFloat(on) * pitch
+                ctx.fill(Path(CGRect(x: x, y: top + (height / 2).rounded(.down) - 1, width: end - x, height: 2)), with: .color(KD.ui))
+            }
+            if let wa = warnAt {
+                let x = edge(at(wa)), cx = x + 1
+                ctx.fill(Path(CGRect(x: x, y: top - 2, width: 2, height: height + 4)), with: .color(KD.yellow))
+                var t = Path()
+                for r in 0..<4 { t.addRect(CGRect(x: cx - CGFloat(r) - 1, y: CGFloat(r), width: CGFloat(2 * r + 2), height: 1)) }   // ▲
+                ctx.fill(t, with: .color(KD.yellow))
+            }
+            if let k = stopK {
+                let x = edge(k)
+                ctx.fill(Path(CGRect(x: x, y: top - 2, width: 2, height: height + 4)), with: .color(KD.red))
+                ctx.fill(Path(CGRect(x: x - 2, y: 0, width: 6, height: 4)), with: .color(KD.red))   // ■
+            }
         }
-        .frame(height: height)
+        .frame(height: height + (marks ? 8 : 0))
         .accessibilityHidden(true)
+    }
+
+    /// 1pt の点を斜めに並べた斜線（Web の ledBar と同じ模様）
+    static func hatch(_ r: CGRect) -> Path {
+        var p = Path()
+        for yy in 0..<Int(r.height) { var xx = yy % 3; while CGFloat(xx) < r.width { p.addRect(CGRect(x: r.minX + CGFloat(xx), y: r.minY + CGFloat(yy), width: 1, height: 1)); xx += 3 } }
+        return p
     }
 }
 
@@ -158,14 +237,16 @@ public struct KodouProgress: View {
     let meta: String
     let steps: [String]
     let current: Int
-    public init(_ label: String, done: Int, total: Int, meta: String = "", steps: [String] = [], current: Int = 0) {
-        self.label = label; self.done = done; self.total = total; self.meta = meta; self.steps = steps; self.current = current
+    let unit: Int?
+    /// unit: 1 マスの件数。渡すとマスの数は total / unit に決まる（帯の幅に収まる数にする）。meta などに「1 マス 1 ファイル」と書く
+    public init(_ label: String, done: Int, total: Int, meta: String = "", steps: [String] = [], current: Int = 0, unit: Int? = nil) {
+        self.label = label; self.done = done; self.total = total; self.meta = meta; self.steps = steps; self.current = current; self.unit = unit
     }
     public var body: some View {
         let f = total == 0 ? 0 : Double(done) / Double(total)
         VStack(alignment: .leading, spacing: 4) {
             HStack { Text(label).foregroundStyle(KD.dim); Spacer(); Text("\(Int(f * 100))%").fontWeight(.bold) }.font(.kdMono(13))
-            KodouLedBar(fraction: f)
+            if let unit { KodouLedBar([KodouLedPart(Double(done))], max: Double(total), unit: Double(unit)) } else { KodouLedBar(fraction: f) }
             if !meta.isEmpty { Text(meta).font(.kdMono(12.5)).foregroundStyle(KD.dim).lineLimit(1) }
             if !steps.isEmpty {
                 HStack(spacing: 8) {
@@ -223,8 +304,10 @@ public struct KodouMeter: View {
     let text: String
     let warn: Double, danger: Double
     let note: String?
-    public init(_ label: String, value: Double, max: Double, text: String, warn: Double = 0.8, danger: Double = 0.85, note: String? = nil) {
-        self.label = label; self.value = value; self.max = max; self.text = text; self.warn = warn; self.danger = danger; self.note = note
+    let unit: Double?
+    /// unit: 1 マスの量（value・max と同じ単位）。渡すと数えられる帯になる。並べるメーターの近くに「1 マス 0.5G」と書く
+    public init(_ label: String, value: Double, max: Double, text: String, warn: Double = 0.8, danger: Double = 0.85, note: String? = nil, unit: Double? = nil) {
+        self.label = label; self.value = value; self.max = max; self.text = text; self.warn = warn; self.danger = danger; self.note = note; self.unit = unit
     }
     public var body: some View {
         let f = max == 0 ? 0 : value / max
@@ -232,7 +315,8 @@ public struct KodouMeter: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 8) {
                 Text(label).font(.kdMono(13, weight: .bold)).foregroundStyle(KD.cyan).frame(width: 36, alignment: .leading)
-                KodouLedBar(fraction: f, color: state?.1 ?? KD.blue, height: 10)
+                if let unit { KodouLedBar([KodouLedPart(value, color: state?.1 ?? KD.accent)], max: max, unit: unit, height: 10) }
+                else { KodouLedBar(fraction: f, color: state?.1 ?? KD.accent, height: 10) }
                 Text(text).font(.kdMono(13)).foregroundStyle(KD.fg).frame(minWidth: 72, alignment: .trailing)
                 Text(state?.0 ?? "").font(.kdMono(13, weight: .bold)).foregroundStyle(state?.1 ?? .clear).frame(width: 30, alignment: .leading)
             }
